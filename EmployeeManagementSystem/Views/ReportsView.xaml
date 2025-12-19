@@ -1,0 +1,191 @@
+﻿<UserControl x:Class="EmployeeManagementSystem.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:EmployeeManagementSystem.ViewModels"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ReportsViewModel}"
+             Background="Transparent">
+
+    <!-- Анимация появления -->
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4"/>
+                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="20" To="0" Duration="0:0:0.4">
+                        <DoubleAnimation.EasingFunction>
+                            <QuadraticEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+    <UserControl.RenderTransform>
+        <TranslateTransform/>
+    </UserControl.RenderTransform>
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- 0. Заголовок страницы -->
+            <RowDefinition Height="*"/>
+            <!-- 1. Основной контент -->
+            <RowDefinition Height="Auto"/>
+            <!-- 2. Статус -->
+        </Grid.RowDefinitions>
+
+        <!-- 0. Заголовок страницы -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <iconPacks:PackIconMaterial Kind="ChartPie" Width="32" Height="32" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,15,0"/>
+            <TextBlock Text="Отчеты и аналитика" Style="{StaticResource TitleTextStyle}" Margin="0" VerticalAlignment="Center"/>
+
+            <!-- НОВАЯ КНОПКА СПРАВКИ -->
+            <Button Style="{StaticResource MahApps.Styles.Button.Circle}"
+                    Width="30" Height="30" Margin="15,0,0,0"
+                    ToolTip="Справка по модулю 'Отчеты'"
+                    Command="{Binding DataContext.OpenHelpCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                    CommandParameter="Reports"
+                    VerticalAlignment="Center">
+                <iconPacks:PackIconMaterial Kind="Help" Width="14" Height="14" Foreground="Gray"/>
+            </Button>
+        </StackPanel>
+
+        <!-- 1. Основной контент -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360"/>
+                <!-- Левая панель (фиксированная ширина) -->
+                <ColumnDefinition Width="25"/>
+                <!-- Отступ -->
+                <ColumnDefinition Width="*"/>
+                <!-- Область графика (растягивается) -->
+            </Grid.ColumnDefinitions>
+
+            <!-- ЛЕВАЯ ПАНЕЛЬ: Настройки -->
+            <Border Grid.Column="0" Style="{StaticResource ControlPanelBorder}" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Заголовок панели -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Выбор отчета -->
+                        <RowDefinition Height="*"/>
+                        <!-- Инфо-блок (занимает свободное место) -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Кнопка экспорта (прижата к низу) -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок панели -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+                        <iconPacks:PackIconMaterial Kind="Tune" Width="20" Height="20" Foreground="{StaticResource MahApps.Brushes.Gray3}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="Параметры" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    </StackPanel>
+
+                    <!-- Выбор типа отчета -->
+                    <StackPanel Grid.Row="1">
+                        <TextBlock Text="Выберите тип отчета" Style="{StaticResource LabelTextStyle}" Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding AvailableReports}"
+                                  SelectedItem="{Binding SelectedReport}"
+                                  Style="{StaticResource BaseComboBoxStyle}"
+                                  mah:TextBoxHelper.Watermark="Список отчетов"
+                                  HorizontalAlignment="Stretch"
+                                  Margin="0,0,0,20"/>
+                    </StackPanel>
+
+                    <!-- Информационный блок -->
+                    <Border Grid.Row="2" Background="#E3F2FD" CornerRadius="8" Padding="15" VerticalAlignment="Top" BorderBrush="#BBDEFB" BorderThickness="1">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <iconPacks:PackIconMaterial Kind="Information" Foreground="#1976D2" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="Справка" FontWeight="Bold" Foreground="#1976D2" FontSize="14"/>
+                            </StackPanel>
+                            <TextBlock Text="1. Выберите нужный отчет из списка выше." Foreground="#455A64" FontSize="13" Margin="0,0,0,5" TextWrapping="Wrap"/>
+                            <TextBlock Text="2. Дождитесь построения графика в правой части экрана." Foreground="#455A64" FontSize="13" Margin="0,0,0,5" TextWrapping="Wrap"/>
+                            <TextBlock Text="3. Нажмите кнопку внизу, чтобы сохранить результат в PDF файл." Foreground="#455A64" FontSize="13" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Кнопка экспорта -->
+                    <Button Grid.Row="3" 
+                            Command="{Binding ExportToPdfCommand}"
+                            Style="{StaticResource ButtonStylePrimary}"
+                            HorizontalAlignment="Stretch"
+                            Height="50"
+                            Margin="0,20,0,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <iconPacks:PackIconMaterial Kind="FilePdfBox" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Экспорт в PDF" VerticalAlignment="Center" FontWeight="Bold" FontSize="15"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- ПРАВАЯ ЧАСТЬ: Область графика -->
+            <Border Grid.Column="2" Style="{StaticResource ChartContainerBorder}" Padding="0">
+                <Grid Margin="25">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Заголовок графика -->
+                        <RowDefinition Height="*"/>
+                        <!-- Сам график -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок графика -->
+                    <TextBlock Grid.Row="0" 
+                               Text="{Binding CurrentReportTitle}" 
+                               FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" 
+                               HorizontalAlignment="Left" VerticalAlignment="Center"
+                               Margin="0,0,0,20"
+                               Visibility="{Binding ChartControl, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                    <!-- Контейнер для графика (Grid.Row="1") -->
+                    <!-- Используем Grid, чтобы график занимал всё оставшееся место -->
+                    <Grid Grid.Row="1">
+                        <ContentControl Content="{Binding ChartControl}"
+                                        HorizontalAlignment="Stretch" 
+                                        VerticalAlignment="Stretch"/>
+
+                        <!-- Заглушка (Placeholder) -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ChartControl}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <Border Background="#F5F5F5" CornerRadius="50" Width="100" Height="100" Margin="0,0,0,20">
+                                <iconPacks:PackIconMaterial Kind="ChartBarStacked" Width="50" Height="50" Foreground="#DDD" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Данные не выбраны" 
+                                       FontSize="20" FontWeight="SemiBold" Foreground="#999" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Пожалуйста, выберите отчет в панели слева для отображения статистики" 
+                                       FontSize="14" Foreground="#BBB" HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Индикатор загрузки -->
+                        <mah:ProgressRing IsActive="{Binding IsLoading}" 
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Foreground="{StaticResource PrimaryBrush}"
+                                          Width="70" Height="70"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 2. Статус / Ошибки -->
+        <TextBlock Grid.Row="2" Text="{Binding ErrorMessage}"
+                   Style="{StaticResource StatusMessageTextStyle}"
+                   Foreground="#D9534F"
+                   HorizontalAlignment="Left" Margin="0,10,0,0"/>
+    </Grid>
+</UserControl>

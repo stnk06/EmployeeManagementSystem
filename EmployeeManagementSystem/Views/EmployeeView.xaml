@@ -1,0 +1,375 @@
+﻿<UserControl x:Class="EmployeeManagementSystem.Views.EmployeeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:vm="clr-namespace:EmployeeManagementSystem.ViewModels"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:util="clr-namespace:EmployeeManagementSystem.Utilities"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=vm:EmployeeViewModel}"
+             Background="Transparent"
+             x:Name="RootControl">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/EmployeeManagementSystem;component/Resources/Animations.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style TargetType="TextBox" BasedOn="{StaticResource BaseTextBoxStyle}">
+                <Style.Triggers>
+                    <Trigger Property="Validation.HasError" Value="True">
+                        <Setter Property="BorderBrush" Value="Red"/>
+                        <Setter Property="ToolTip" 
+                                Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style TargetType="ComboBox" BasedOn="{StaticResource BaseComboBoxStyle}">
+                <Style.Triggers>
+                    <Trigger Property="Validation.HasError" Value="True">
+                        <Setter Property="BorderBrush" Value="Red"/>
+                        <Setter Property="ToolTip" 
+                                Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style TargetType="DatePicker" BasedOn="{StaticResource BaseDatePickerStyle}">
+                <Style.Triggers>
+                    <Trigger Property="Validation.HasError" Value="True">
+                        <Setter Property="BorderBrush" Value="Red"/>
+                        <Setter Property="ToolTip" 
+                                Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="AccountGroup" Width="30" Height="30" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                    <TextBlock Text="Управление сотрудниками" Style="{StaticResource TitleTextStyle}" Margin="0" VerticalAlignment="Center"/>
+
+                    <!-- КНОПКА КОНТЕКСТНОЙ СПРАВКИ -->
+                    <Button Style="{StaticResource MahApps.Styles.Button.Circle}"
+                            Width="30" Height="30" Margin="15,0,0,0"
+                            ToolTip="Справка по модулю 'Сотрудники'"
+                            Command="{Binding DataContext.OpenHelpCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                            CommandParameter="Employees"
+                            VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="Help" Width="14" Height="14" Foreground="Gray"/>
+                    </Button>
+                </StackPanel>
+
+                <Button Grid.Column="1" 
+                        Command="{Binding AddCommand}" 
+                        Click="OpenPanel_Click"
+                        Style="{StaticResource ButtonStylePrimary}"
+                        Padding="20,10">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="AccountPlus" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Добавить сотрудника" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource ControlPanelBorder}" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="15"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Row="0" Grid.Column="0" 
+                             Text="{Binding FilterLastName, UpdateSourceTrigger=PropertyChanged}"
+                             mah:TextBoxHelper.Watermark="Фамилия"
+                             mah:TextBoxHelper.UseFloatingWatermark="True"/>
+
+                    <TextBox Grid.Row="0" Grid.Column="2" 
+                             Text="{Binding FilterFirstName, UpdateSourceTrigger=PropertyChanged}"
+                             mah:TextBoxHelper.Watermark="Имя"
+                             mah:TextBoxHelper.UseFloatingWatermark="True"/>
+
+                    <ComboBox Grid.Row="0" Grid.Column="4"
+                              ItemsSource="{Binding Departments}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="DepartmentID"
+                              SelectedValue="{Binding FilterDepartmentID}"
+                              mah:TextBoxHelper.Watermark="Отдел"/>
+
+                    <ComboBox Grid.Row="0" Grid.Column="6"
+                              ItemsSource="{Binding Positions}"
+                              DisplayMemberPath="Title"
+                              SelectedValuePath="PositionID"
+                              SelectedValue="{Binding FilterPositionID}"
+                              mah:TextBoxHelper.Watermark="Должность"/>
+
+                    <DatePicker Grid.Row="2" Grid.Column="0"
+                                SelectedDate="{Binding FilterHireDateFrom}"
+                                mah:TextBoxHelper.Watermark="Дата приема (с)"/>
+
+                    <DatePicker Grid.Row="2" Grid.Column="2"
+                                SelectedDate="{Binding FilterHireDateTo}"
+                                mah:TextBoxHelper.Watermark="Дата приема (по)"/>
+
+                    <StackPanel Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Command="{Binding ApplyFilterCommand}" Content="Применить" Style="{StaticResource ButtonStyleSecondary}" Width="140" Margin="0,0,10,0"/>
+                        <Button Command="{Binding ResetFilterCommand}" Content="Сбросить" Style="{StaticResource ButtonStyleSecondary}" Width="140"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <DataGrid Grid.Row="2" x:Name="EmployeeDataGrid"
+                      ItemsSource="{Binding Employees}"
+                      SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}"
+                      Style="{StaticResource BaseDataGridStyle}"
+                      SelectionMode="Single"
+                      SelectionChanged="DataGrid_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Номер сотрудника" Binding="{Binding EmployeeID}" Width="Auto"/>
+                    <DataGridTemplateColumn Header="Фамилия" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock util:TextHighlighter.Text="{Binding LastName}"
+                                           util:TextHighlighter.Selection="{Binding DataContext.FilterLastName, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           VerticalAlignment="Center" Margin="5,0"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Имя" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock util:TextHighlighter.Text="{Binding FirstName}"
+                                           util:TextHighlighter.Selection="{Binding DataContext.FilterFirstName, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           VerticalAlignment="Center" Margin="5,0"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Должность" Binding="{Binding PositionTitle}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Отдел" Binding="{Binding DepartmentName}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="140"/>
+                    <DataGridTextColumn Header="Дата найма" Binding="{Binding HireDate, StringFormat='dd.MM.yyyy'}" Width="100"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <Border Background="Black" Opacity="0.3" 
+                Visibility="{Binding IsPanelOpen, ElementName=RootControl, Converter={StaticResource BooleanToVisibilityConverter}}"
+                MouseLeftButtonDown="ClosePanel_Click"/>
+
+        <Border x:Name="EditPanel" Width="550" HorizontalAlignment="Right" 
+                Background="White" 
+                BorderBrush="{StaticResource MahApps.Brushes.Gray7}" BorderThickness="1,0,0,0"
+                RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+                <TranslateTransform X="550"/>
+            </Border.RenderTransform>
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsPanelOpen, ElementName=RootControl}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.3" EasingFunction="{StaticResource SmoothEase}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="550" Duration="0:0:0.25" EasingFunction="{StaticResource SmoothEase}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="{StaticResource BackgroundBrush}" Padding="20">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <iconPacks:PackIconMaterial Kind="AccountDetails" Width="24" Height="24" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,15,0"/>
+                            <TextBlock Text="Карточка сотрудника" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        </StackPanel>
+                        <Button Style="{StaticResource MahApps.Styles.Button.Circle}" Width="30" HorizontalAlignment="Right" Click="ClosePanel_Click">
+                            <iconPacks:PackIconMaterial Kind="Close"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="1" Padding="25">
+                    <StackPanel>
+                        <TextBlock Text="Личные данные" Style="{StaticResource LabelTextStyle}" Margin="0,0,0,15"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" 
+                                     Text="{Binding CurrentEmployee.LastName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                     mah:TextBoxHelper.Watermark="Фамилия"
+                                     mah:TextBoxHelper.UseFloatingWatermark="True" Margin="0,0,0,15"/>
+                            <TextBox Grid.Column="2" 
+                                     Text="{Binding CurrentEmployee.FirstName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                     mah:TextBoxHelper.Watermark="Имя"
+                                     mah:TextBoxHelper.UseFloatingWatermark="True" Margin="0,0,0,15"/>
+                        </Grid>
+
+                        <DatePicker Style="{StaticResource BaseDatePickerStyle}"
+                                    SelectedDate="{Binding CurrentEmployee.BirthDate, Mode=TwoWay, ValidatesOnDataErrors=True}"
+                                    mah:TextBoxHelper.Watermark="Дата рождения"
+                                    mah:TextBoxHelper.UseFloatingWatermark="True" Margin="0,0,0,15"/>
+
+                        <TextBlock Text="Контакты" Style="{StaticResource LabelTextStyle}" Margin="0,15,0,15"/>
+                        <TextBox Text="{Binding CurrentEmployee.Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                 mah:TextBoxHelper.Watermark="Email адрес"
+                                 mah:TextBoxHelper.UseFloatingWatermark="True" Margin="0,0,0,15">
+                            <mah:TextBoxHelper.ButtonContent>
+                                <iconPacks:PackIconMaterial Kind="EmailOutline" Foreground="{StaticResource MahApps.Brushes.Gray3}"/>
+                            </mah:TextBoxHelper.ButtonContent>
+                        </TextBox>
+                        <TextBox Text="{Binding CurrentEmployee.Phone, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                                 mah:TextBoxHelper.Watermark="Мобильный телефон"
+                                 mah:TextBoxHelper.UseFloatingWatermark="True" Margin="0,0,0,15">
+                            <mah:TextBoxHelper.ButtonContent>
+                                <iconPacks:PackIconMaterial Kind="PhoneOutline" Foreground="{StaticResource MahApps.Brushes.Gray3}"/>
+                            </mah:TextBoxHelper.ButtonContent>
+                            <i:Interaction.Behaviors>
+                                <util:PhoneNumberMaskBehavior/>
+                            </i:Interaction.Behaviors>
+                        </TextBox>
+
+                        <TextBlock Text="Трудоустройство" Style="{StaticResource LabelTextStyle}" Margin="0,15,0,15"/>
+                        <ComboBox Style="{StaticResource BaseComboBoxStyle}"
+                                  ItemsSource="{Binding Departments}"
+                                  DisplayMemberPath="Name"
+                                  SelectedValuePath="DepartmentID"
+                                  SelectedValue="{Binding CurrentEmployee.DepartmentID, ValidatesOnDataErrors=True}"
+                                  mah:TextBoxHelper.Watermark="Подразделение"
+                                  mah:TextBoxHelper.UseFloatingWatermark="True" Margin="0,0,0,15"/>
+
+                        <ComboBox Style="{StaticResource BaseComboBoxStyle}"
+                                  ItemsSource="{Binding Positions}"
+                                  DisplayMemberPath="Title"
+                                  SelectedValuePath="PositionID"
+                                  SelectedValue="{Binding CurrentEmployee.PositionID, ValidatesOnDataErrors=True}"
+                                  mah:TextBoxHelper.Watermark="Должность"
+                                  mah:TextBoxHelper.UseFloatingWatermark="True" Margin="0,0,0,15"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <DatePicker Grid.Column="0" Style="{StaticResource BaseDatePickerStyle}"
+                                        SelectedDate="{Binding CurrentEmployee.HireDate}"
+                                        mah:TextBoxHelper.Watermark="Дата приема"
+                                        mah:TextBoxHelper.UseFloatingWatermark="True" Margin="0,0,0,15"/>
+                            <TextBox Grid.Column="2" Style="{StaticResource BaseTextBoxStyle}"
+                                     Text="{Binding CurrentEmployee.VacationDaysBalance}"
+                                     mah:TextBoxHelper.Watermark="Баланс отпуска"
+                                     mah:TextBoxHelper.UseFloatingWatermark="True" 
+                                     IsReadOnly="True" Background="#FAFAFA" Margin="0,0,0,15"/>
+                        </Grid>
+
+                        <Separator Margin="0,20" Background="{StaticResource MahApps.Brushes.Gray7}"/>
+
+                        <StackPanel Orientation="Vertical">
+                            <!-- Кнопки печати и экспорта -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0"
+                                        Command="{Binding ExportPersonalCardCommand}"
+                                        Style="{StaticResource ButtonStyleSecondary}"
+                                        ToolTip="Личная карточка PDF">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="FilePdfBox" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Карточка" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Column="2"
+                                        Command="{Binding CreateOrderCommand}"
+                                        Style="{StaticResource ButtonStyleSecondary}"
+                                        ToolTip="Сформировать приказ в Word">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="FileWordBox" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Приказ" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <Button Command="{Binding DeleteCommand}" 
+                                    Style="{StaticResource ButtonStyleDanger}"
+                                    HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <iconPacks:PackIconMaterial Kind="DeleteOutline" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Удалить сотрудника" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="2" Padding="20" Background="#FAFAFA" BorderBrush="{StaticResource MahApps.Brushes.Gray7}" BorderThickness="0,1,0,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Отмена" 
+                                Click="ClosePanel_Click" 
+                                Command="{Binding CancelCommand}"
+                                Style="{StaticResource ButtonStyleSecondary}" Width="120"/>
+                        <Button Content="Сохранить" 
+                                Click="ClosePanel_Click" 
+                                Command="{Binding SaveCommand}"
+                                Style="{StaticResource ButtonStylePrimary}" Width="140" Margin="10,0,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

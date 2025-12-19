@@ -1,0 +1,150 @@
+﻿<mah:MetroWindow x:Class="EmployeeManagementSystem.Views.LoginView"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                 xmlns:vm="clr-namespace:EmployeeManagementSystem.ViewModels"
+                 mc:Ignorable="d"
+                 Title="Вход в систему" 
+                 Height="550" Width="900"
+                 WindowStartupLocation="CenterScreen"
+                 ResizeMode="NoResize"
+                 WindowStyle="None"
+                 ShowTitleBar="False"
+                 GlowBrush="{StaticResource PrimaryBrush}"
+                 BorderBrush="{StaticResource PrimaryBrush}"
+                 BorderThickness="0"
+                 WindowTransitionsEnabled="True">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.2*"/>
+            <!-- Левая часть с фото -->
+            <ColumnDefinition Width="*"/>
+            <!-- Правая часть с формой -->
+        </Grid.ColumnDefinitions>
+
+        <!-- ЛЕВАЯ ЧАСТЬ: Фото и Брендинг -->
+        <Grid Grid.Column="0">
+            <Grid.Background>
+                <ImageBrush ImageSource="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&amp;w=2301&amp;auto=format&amp;fit=crop"
+                            Stretch="UniformToFill" Opacity="0.9"/>
+            </Grid.Background>
+
+            <!-- Затемняющий градиент -->
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#CC4CAF50" Offset="0"/>
+                        <!-- Полупрозрачный зеленый -->
+                        <GradientStop Color="#EE1B5E20" Offset="1"/>
+                        <!-- Темно-зеленый -->
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <!-- Контент левой панели -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="40">
+                <iconPacks:PackIconMaterial Kind="OfficeBuilding" Width="80" Height="80" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+
+                <TextBlock Text="Информационная система отдела кадров" 
+                           FontSize="20" Foreground="#E0E0E0" 
+                           HorizontalAlignment="Center" TextAlignment="Center"
+                           Margin="0,5,0,30" Opacity="0.9"/>
+
+                <Border Height="1" Width="100" Background="White" Opacity="0.5" Margin="0,0,0,30"/>
+            </StackPanel>
+
+            <TextBlock Text="© 2025 БрянскОблТехИнвентаризация" 
+                       VerticalAlignment="Bottom" HorizontalAlignment="Center" 
+                       Foreground="White" Opacity="0.6" FontSize="10" Margin="20"/>
+        </Grid>
+
+        <!-- ПРАВАЯ ЧАСТЬ: Форма входа -->
+        <Grid Grid.Column="1" Background="White">
+            <!-- Кнопка закрытия -->
+
+
+            <StackPanel VerticalAlignment="Center" Margin="50,0">
+
+                <TextBlock Text="Добро пожаловать!" 
+                           FontSize="28" FontWeight="Bold" Foreground="#333" 
+                           Margin="0,0,0,5"/>
+                <TextBlock Text="Войдите в свой аккаунт" 
+                           FontSize="16" Foreground="#888" 
+                           Margin="0,0,0,40"/>
+
+                <!-- Поле Логина -->
+                <TextBox x:Name="UsernameBox" 
+                         Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource BaseTextBoxStyle}"
+                         mah:TextBoxHelper.Watermark="Имя пользователя"
+                         mah:TextBoxHelper.UseFloatingWatermark="True"
+                         Height="50" FontSize="16"
+                         Margin="0,0,0,20"
+                         mah:TextBoxHelper.ClearTextButton="True">
+                    <mah:TextBoxHelper.ButtonContent>
+                        <iconPacks:PackIconMaterial Kind="Account" Foreground="{StaticResource PrimaryBrush}" Width="18" Height="18"/>
+                    </mah:TextBoxHelper.ButtonContent>
+                </TextBox>
+
+                <!-- Поле Пароля с Валидацией -->
+                <PasswordBox x:Name="PasswordBox"
+                             mah:TextBoxHelper.Watermark="Пароль"
+                             mah:TextBoxHelper.UseFloatingWatermark="True"
+                             Height="50" FontSize="16"
+                             Margin="0,0,0,10"
+                             mah:TextBoxHelper.ClearTextButton="True">
+                    <PasswordBox.Style>
+                        <Style TargetType="PasswordBox" BasedOn="{StaticResource BasePasswordBoxStyle}">
+                            <Style.Triggers>
+                                <!-- Триггер для подсветки ошибки -->
+                                <DataTrigger Binding="{Binding IsPasswordInvalid}" Value="True">
+                                    <Setter Property="BorderBrush" Value="#D9534F"/>
+                                    <Setter Property="BorderThickness" Value="2"/>
+                                    <Setter Property="ToolTip" Value="Пароль должен быть не менее 5 символов"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </PasswordBox.Style>
+
+                    <mah:TextBoxHelper.ButtonContent>
+                        <iconPacks:PackIconMaterial Kind="Lock" Foreground="{StaticResource PrimaryBrush}" Width="18" Height="18"/>
+                    </mah:TextBoxHelper.ButtonContent>
+                </PasswordBox>
+
+                <!-- Опции -->
+                <Grid Margin="0,0,0,30">
+                    <CheckBox Content="Запомнить меня" 
+                              IsChecked="{Binding IsRememberMe}"
+                              HorizontalAlignment="Left"
+                              Foreground="#666" Cursor="Hand"/>
+                </Grid>
+
+                <!-- Кнопка Входа -->
+                <Button Content="ВОЙТИ" 
+                        Command="{Binding LoginCommand}" 
+                        CommandParameter="{Binding ElementName=PasswordBox}"
+                        Style="{StaticResource ButtonStylePrimary}"
+                        Height="50" FontSize="16" FontWeight="Bold"
+                        mah:ControlsHelper.CornerRadius="25"
+                        IsDefault="True">
+                    <Button.Effect>
+                        <DropShadowEffect Color="{StaticResource PrimaryColor}" BlurRadius="15" ShadowDepth="3" Opacity="0.4"/>
+                    </Button.Effect>
+                </Button>
+
+                <!-- Сообщение об ошибке (с анимацией) -->
+                <TextBlock Text="{Binding ErrorMessage}" 
+                           Foreground="#D9534F" 
+                           HorizontalAlignment="Center" TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           Margin="0,20,0,0"
+                           FontWeight="SemiBold"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</mah:MetroWindow>

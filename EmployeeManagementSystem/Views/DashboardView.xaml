@@ -1,0 +1,242 @@
+﻿<UserControl x:Class="EmployeeManagementSystem.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:vm="clr-namespace:EmployeeManagementSystem.ViewModels"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
+             Background="Transparent">
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.5"/>
+                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="20" To="0" Duration="0:0:0.5">
+                        <DoubleAnimation.EasingFunction>
+                            <QuadraticEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+
+    <UserControl.RenderTransform>
+        <TranslateTransform/>
+    </UserControl.RenderTransform>
+
+    <UserControl.Resources>
+        <!-- Стиль для плиток статистики -->
+        <Style x:Key="DashboardTileStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Height" Value="140"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect ShadowDepth="4" Color="#E0E0E0" Opacity="0.4" BlurRadius="15" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect ShadowDepth="6" Color="#D0D0D0" Opacity="0.6" BlurRadius="20" Direction="270"/>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="RenderTransform">
+                        <Setter.Value>
+                            <TranslateTransform Y="-2"/>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" BorderThickness="0">
+        <Grid Margin="30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- Баннер -->
+                <RowDefinition Height="Auto"/>
+                <!-- Заголовок статистики -->
+                <RowDefinition Height="Auto"/>
+                <!-- Плитки -->
+                <RowDefinition Height="Auto"/>
+                <!-- Дни рождения -->
+            </Grid.RowDefinitions>
+
+            <!-- 1. Приветственный Баннер (Hero Section) -->
+            <Border Grid.Row="0" CornerRadius="15" Margin="0,0,0,30" Height="180">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#4CAF50" Offset="0"/>
+                        <GradientStop Color="#2E7D32" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Effect>
+                    <DropShadowEffect Color="#81C784" BlurRadius="20" ShadowDepth="5" Opacity="0.4"/>
+                </Border.Effect>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center" Margin="40,0">
+                        <TextBlock Text="Добро пожаловать" 
+                                   FontSize="32" FontWeight="Bold" Foreground="White" 
+                                   FontFamily="Segoe UI Light"/>
+                        <TextBlock Text="Информационная система отдела кадров" 
+                                   FontSize="16" Foreground="#E8F5E9" Margin="0,5,0,0"/>
+                    </StackPanel>
+
+                    <!-- Декоративная иконка -->
+                    <iconPacks:PackIconMaterial Grid.Column="1" Kind="OfficeBuilding" 
+                                                Width="120" Height="120" 
+                                                Foreground="White" Opacity="0.2" 
+                                                Margin="0,0,40,0" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- 2. Заголовок Статистики -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10,0,0,15">
+                <iconPacks:PackIconMaterial Kind="Poll" Width="24" Height="24" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock Text="Ключевые показатели" Style="{StaticResource TitleTextStyle}" FontSize="22" Margin="0"/>
+            </StackPanel>
+
+            <!-- 3. Плитки Статистики -->
+            <UniformGrid Grid.Row="2" Columns="4" Rows="1">
+
+                <!-- Всего сотрудников -->
+                <Border Style="{StaticResource DashboardTileStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="#E3F2FD" Width="50" Height="50" CornerRadius="25" HorizontalAlignment="Left">
+                            <iconPacks:PackIconMaterial Kind="AccountGroup" Width="24" Height="24" Foreground="#2196F3" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{Binding TotalEmployees}" Grid.Row="1" FontSize="42" FontWeight="Bold" Foreground="#333" VerticalAlignment="Bottom"/>
+                        <TextBlock Text="Сотрудников" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Foreground="#90A4AE" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    </Grid>
+                </Border>
+
+                <!-- Всего отделов -->
+                <Border Style="{StaticResource DashboardTileStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="#FFF3E0" Width="50" Height="50" CornerRadius="25" HorizontalAlignment="Left">
+                            <iconPacks:PackIconMaterial Kind="Domain" Width="24" Height="24" Foreground="#FF9800" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{Binding TotalDepartments}" Grid.Row="1" FontSize="42" FontWeight="Bold" Foreground="#333" VerticalAlignment="Bottom"/>
+                        <TextBlock Text="Отделов" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Foreground="#90A4AE" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    </Grid>
+                </Border>
+
+                <!-- Средний стаж -->
+                <Border Style="{StaticResource DashboardTileStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="#E8F5E9" Width="50" Height="50" CornerRadius="25" HorizontalAlignment="Left">
+                            <iconPacks:PackIconMaterial Kind="ClockTimeFiveOutline" Width="24" Height="24" Foreground="#4CAF50" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{Binding AverageTenure, StringFormat='{}{0:N1}'}" Grid.Row="1" FontSize="42" FontWeight="Bold" Foreground="#333" VerticalAlignment="Bottom"/>
+                        <TextBlock Text="Лет стажа (ср.)" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Foreground="#90A4AE" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    </Grid>
+                </Border>
+
+                <!-- В отпуске -->
+                <Border Style="{StaticResource DashboardTileStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="#F3E5F5" Width="50" Height="50" CornerRadius="25" HorizontalAlignment="Left">
+                            <iconPacks:PackIconMaterial Kind="Beach" Width="24" Height="24" Foreground="#9C27B0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{Binding EmployeesOnVacation}" Grid.Row="1" FontSize="42" FontWeight="Bold" Foreground="#333" VerticalAlignment="Bottom"/>
+                        <TextBlock Text="В отпуске" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Foreground="#90A4AE" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    </Grid>
+                </Border>
+            </UniformGrid>
+
+            <!-- 4. Секция: Ближайшие события (Дни рождения) -->
+            <Grid Grid.Row="3" Margin="10,20,10,0">
+                <Border Style="{StaticResource ControlPanelBorder}" Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                            <iconPacks:PackIconMaterial Kind="CakeVariant" Foreground="#E91E63" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="Ближайшие дни рождения" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                        </StackPanel>
+
+                        <!-- Список -->
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding UpcomingBirthdays}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="280" Background="White" CornerRadius="8" Margin="0,0,15,15" Padding="15" BorderBrush="#EEE" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <!-- Одна колонка, так как убрали аватар -->
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Аватар (УДАЛЕН по запросу) -->
+
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                                    <iconPacks:PackIconMaterial Kind="CalendarHeart" Width="14" Height="14" Foreground="#E91E63" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <!-- Добавлен ConverterCulture='ru-RU' для русского языка даты -->
+                                                    <TextBlock Text="{Binding BirthDate, StringFormat='dd MMMM', ConverterCulture='ru-RU'}" 
+                                                               Foreground="#E91E63" FontWeight="Bold" FontSize="13"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Заглушка, если нет дней рождения -->
+                        <StackPanel Grid.Row="1" 
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Visibility="{Binding UpcomingBirthdays.Count, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
+                                    Margin="20">
+                            <TextBlock Text="В ближайшее время дней рождения нет 🎉" Foreground="#999" FontSize="14"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Сообщение об ошибке (если есть) -->
+            <TextBlock Grid.Row="4" Text="{Binding ErrorMessage}" Style="{StaticResource StatusMessageTextStyle}" HorizontalAlignment="Left" Margin="15,5"/>
+
+        </Grid>
+    </ScrollViewer>
+</UserControl>
